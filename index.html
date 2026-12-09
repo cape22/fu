@@ -36,8 +36,8 @@
                     },
                     keyframes: {
                         float: {
-                            '0%, 100%': { transform: 'translateY(0px)' },
-                            '50%': { transform: 'translateY(-12px)' },
+                            '0%, 100%': { transform: 'translateY(0px) rotate(-3deg)' },
+                            '50%': { transform: 'translateY(-12px) rotate(4deg)' },
                         }
                     }
                 }
@@ -87,18 +87,103 @@
             }
         }
 
-        /* Transisi Antar Halaman */
+        /* =========================================================
+           PREMIUM SLIDING & ROTATING PAGE TRANSITIONS
+           ========================================================= */
+        main {
+            perspective: 1400px;
+        }
+
         .page-section {
             display: none;
             opacity: 0;
-            transform: translateY(20px) scale(0.98);
-            transition: opacity 0.6s ease, transform 0.6s cubic-bezier(0.16, 1, 0.3, 1);
+            transform-origin: center center;
+            will-change: transform, opacity;
         }
 
         .page-section.active {
             display: flex;
-            opacity: 1;
-            transform: translateY(0) scale(1);
+        }
+
+        /* Masuk dari kanan (Next Page) dengan slide + rotasi 3D lembut */
+        .page-section.enter-next {
+            animation: slideRotateInNext 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Masuk dari kiri (Prev Page) dengan slide + rotasi 3D lembut */
+        .page-section.enter-prev {
+            animation: slideRotateInPrev 0.85s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        @keyframes slideRotateInNext {
+            0% {
+                opacity: 0;
+                transform: translate3d(70px, 24px, -60px) rotateY(-10deg) rotateZ(2.2deg) scale(0.95);
+            }
+            65% {
+                opacity: 1;
+                transform: translate3d(-4px, -2px, 0px) rotateY(1.2deg) rotateZ(-0.4deg) scale(1.005);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+            }
+        }
+
+        @keyframes slideRotateInPrev {
+            0% {
+                opacity: 0;
+                transform: translate3d(-70px, 24px, -60px) rotateY(10deg) rotateZ(-2.2deg) scale(0.95);
+            }
+            65% {
+                opacity: 1;
+                transform: translate3d(4px, -2px, 0px) rotateY(-1.2deg) rotateZ(0.4deg) scale(1.005);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotateY(0deg) rotateZ(0deg) scale(1);
+            }
+        }
+
+        /* Animasi Kemunculan Elemen Berjenjang (Staggered Slide + Rotate) */
+        .premium-item {
+            opacity: 0;
+            will-change: transform, opacity;
+        }
+
+        .page-section.active .premium-item {
+            animation: itemSlideRotateIn 0.75s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+            animation-delay: var(--delay, 0.1s);
+        }
+
+        @keyframes itemSlideRotateIn {
+            0% {
+                opacity: 0;
+                transform: translate3d(var(--slide-x, 0px), var(--slide-y, 26px), 0) rotate(var(--rot-start, -2.5deg)) scale(0.96);
+            }
+            100% {
+                opacity: 1;
+                transform: translate3d(0, 0, 0) rotate(0deg) scale(1);
+            }
+        }
+
+        /* Efek Hover & Klik Premium pada Tombol */
+        .premium-btn {
+            transition: transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease;
+        }
+        .premium-btn:hover {
+            transform: translateY(-3px) rotate(-1deg) scale(1.03);
+        }
+        .premium-btn:active {
+            transform: translateY(1px) rotate(1deg) scale(0.97);
+        }
+
+        /* Transisi Header & Indikator Halaman */
+        .step-dot {
+            transition: width 0.45s cubic-bezier(0.22, 1, 0.36, 1), transform 0.45s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.35s ease;
+        }
+        .step-dot:hover {
+            transform: scale(1.25) rotate(12deg);
         }
 
         /* Custom Scrollbar untuk Surat Panjang */
@@ -117,19 +202,23 @@
             background: #E05280;
         }
 
-        /* Flip Card Halaman 3 */
+        /* Flip Card Halaman 3 dengan Rotasi 3D & Slide Elevasi */
         .flip-card {
-            perspective: 1000px;
+            perspective: 1100px;
+            transition: transform 0.5s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .flip-card:hover {
+            transform: translateY(-5px) rotate(-1.2deg);
         }
         .flip-card-inner {
             position: relative;
             width: 100%;
             height: 100%;
-            transition: transform 0.7s cubic-bezier(0.4, 0.2, 0.2, 1);
+            transition: transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
             transform-style: preserve-3d;
         }
         .flip-card.flipped .flip-card-inner {
-            transform: rotateY(180deg);
+            transform: rotateY(180deg) rotateZ(1deg);
         }
         .flip-card-front, .flip-card-back {
             position: absolute;
@@ -141,6 +230,30 @@
         }
         .flip-card-back {
             transform: rotateY(180deg);
+        }
+
+        /* Polaroid Galeri dengan Slide + Rotasi Dinamis */
+        .polaroid-card {
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.55s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .polaroid-card:hover {
+            transform: translateY(-8px) rotate(0deg) scale(1.04) !important;
+            z-index: 10;
+        }
+
+        /* Modal Lightbox Masuk dengan Slide + Rotasi */
+        @keyframes modalPopRotate {
+            0% {
+                opacity: 0;
+                transform: translateY(35px) rotate(-4deg) scale(0.9);
+            }
+            100% {
+                opacity: 1;
+                transform: translateY(0) rotate(0deg) scale(1);
+            }
+        }
+        .lightbox-card-animate {
+            animation: modalPopRotate 0.5s cubic-bezier(0.22, 1, 0.36, 1) forwards;
         }
 
         /* Animasi Api Lilin Realistis */
@@ -157,7 +270,7 @@
 
         .candle-flame.out {
             opacity: 0;
-            transform: scale(0.1) translateY(10px);
+            transform: scale(0.1) translateY(10px) rotate(18deg);
             animation: none;
         }
 
@@ -188,15 +301,15 @@
         @keyframes smokeRise {
             0% {
                 opacity: 0.8;
-                transform: translate(-50%, 0) scale(1);
+                transform: translate(-50%, 0) rotate(0deg) scale(1);
             }
             50% {
                 opacity: 0.45;
-                transform: translate(-35%, -35px) scale(2.4);
+                transform: translate(-35%, -35px) rotate(18deg) scale(2.4);
             }
             100% {
                 opacity: 0;
-                transform: translate(-65%, -75px) scale(3.8);
+                transform: translate(-65%, -75px) rotate(-15deg) scale(3.8);
             }
         }
 
@@ -230,8 +343,8 @@
         }
 
         @keyframes twinkle {
-            0% { opacity: 0.2; transform: scale(0.8); }
-            100% { opacity: 0.95; transform: scale(1.3); }
+            0% { opacity: 0.2; transform: scale(0.8) rotate(0deg); }
+            100% { opacity: 0.95; transform: scale(1.3) rotate(45deg); }
         }
     </style>
 </head>
@@ -245,26 +358,26 @@
     <canvas id="confetti-canvas" class="fixed inset-0 pointer-events-none z-50"></canvas>
 
     <!-- Header / Navigasi Atas & Indikator Halaman -->
-    <header id="top-bar" class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between transition-opacity duration-700">
+    <header id="top-bar" class="relative z-20 w-full max-w-4xl mx-auto px-4 pt-5 pb-2 flex items-center justify-between transition-all duration-700">
         <!-- Tombol Kembali -->
-        <button id="btn-prev" onclick="prevPage()" class="invisible flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/75 hover:bg-white text-pinkDeep text-xs sm:text-sm font-semibold shadow-sm backdrop-blur-md transition-all active:scale-95 border border-pinkPastel/40">
-            <i data-lucide="chevron-left" class="w-4 h-4"></i>
+        <button id="btn-prev" onclick="prevPage()" class="premium-btn invisible flex items-center gap-1.5 px-3.5 py-2 rounded-full bg-white/75 hover:bg-white text-pinkDeep text-xs sm:text-sm font-semibold shadow-sm backdrop-blur-md border border-pinkPastel/40 group">
+            <i data-lucide="chevron-left" class="w-4 h-4 transition-transform duration-300 group-hover:-translate-x-1 group-hover:-rotate-12"></i>
             <span>Kembali</span>
         </button>
 
         <!-- Indikator 6 Halaman (Titik Pink) -->
         <div class="flex items-center gap-2 bg-white/70 backdrop-blur-md px-4 py-2 rounded-full shadow-sm border border-pinkPastel/40">
-            <button onclick="goToPage(1)" class="step-dot w-6 h-2.5 rounded-full bg-pinkDeep transition-all duration-300" aria-label="Halaman 1"></button>
-            <button onclick="goToPage(2)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel transition-all duration-300" aria-label="Halaman 2"></button>
-            <button onclick="goToPage(3)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel transition-all duration-300" aria-label="Halaman 3"></button>
-            <button onclick="goToPage(4)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel transition-all duration-300" aria-label="Halaman 4"></button>
-            <button onclick="goToPage(5)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel transition-all duration-300" aria-label="Halaman 5"></button>
-            <button onclick="goToPage(6)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel transition-all duration-300" aria-label="Halaman 6"></button>
+            <button onclick="goToPage(1)" class="step-dot w-6 h-2.5 rounded-full bg-pinkDeep" aria-label="Halaman 1"></button>
+            <button onclick="goToPage(2)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel" aria-label="Halaman 2"></button>
+            <button onclick="goToPage(3)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel" aria-label="Halaman 3"></button>
+            <button onclick="goToPage(4)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel" aria-label="Halaman 4"></button>
+            <button onclick="goToPage(5)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel" aria-label="Halaman 5"></button>
+            <button onclick="goToPage(6)" class="step-dot w-2.5 h-2.5 rounded-full bg-pinkPastel/60 hover:bg-pinkPastel" aria-label="Halaman 6"></button>
         </div>
 
-        <!-- Mini Kontrol Musik Global (Muncul setelah user mulai memutar musik atau berada di halaman >= 2) -->
-        <button id="mini-music-btn" onclick="toggleMusic()" class="flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white text-pinkDeep text-xs font-semibold shadow-sm backdrop-blur-md transition-all border border-pinkPastel/50" title="Putar / Jeda Musik Romantis">
-            <i id="mini-music-icon" data-lucide="music" class="w-4 h-4"></i>
+        <!-- Mini Kontrol Musik Global -->
+        <button id="mini-music-btn" onclick="toggleMusic()" class="premium-btn flex items-center gap-2 px-3.5 py-2 rounded-full bg-white/80 hover:bg-white text-pinkDeep text-xs font-semibold shadow-sm backdrop-blur-md border border-pinkPastel/50 group" title="Putar / Jeda Musik Romantis">
+            <i id="mini-music-icon" data-lucide="music" class="w-4 h-4 transition-transform duration-300 group-hover:rotate-12"></i>
             <span id="mini-music-label" class="hidden sm:inline">Musik</span>
         </button>
     </header>
@@ -276,28 +389,28 @@
             <!-- =========================================================
                  HALAMAN 1: UCAPAN ULANG TAHUN PEMBUKA
                  ========================================================= -->
-            <section id="page-1" class="page-section active flex-col items-center text-center">
+            <section id="page-1" class="page-section active enter-next flex-col items-center text-center">
                 <div class="relative w-full bg-white/80 backdrop-blur-xl rounded-3xl p-7 sm:p-12 shadow-[0_20px_50px_rgba(224,82,128,0.18)] border-2 border-white overflow-hidden">
                     <!-- Hiasan Sudut Bunga / Pita SVG -->
                     <div class="absolute -top-6 -left-6 w-28 h-28 bg-pinkSoft rounded-full opacity-70 blur-xl"></div>
                     <div class="absolute -bottom-8 -right-8 w-36 h-36 bg-pinkPastel rounded-full opacity-50 blur-xl"></div>
 
                     <!-- Ornamen Mahkota / Hati Melayang -->
-                    <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-pinkDeep to-pinkPastel text-white shadow-lg shadow-pinkDeep/30 mb-6 animate-float">
+                    <div class="premium-item inline-flex items-center justify-center w-20 h-20 rounded-full bg-gradient-to-tr from-pinkDeep to-pinkPastel text-white shadow-lg shadow-pinkDeep/30 mb-6 animate-float" style="--delay: 0.1s; --slide-y: -25px; --rot-start: -12deg;">
                         <i data-lucide="heart" class="w-10 h-10 fill-current"></i>
                     </div>
 
-                    <p class="uppercase tracking-[0.25em] text-xs sm:text-sm font-bold text-pinkDeep mb-2">
+                    <p class="premium-item uppercase tracking-[0.25em] text-xs sm:text-sm font-bold text-pinkDeep mb-2" style="--delay: 0.2s; --slide-x: -20px; --slide-y: 12px; --rot-start: -2deg;">
                         ✨ Hari Paling Istimewa ✨
                     </p>
 
-                    <h1 class="font-script text-5xl sm:text-7xl text-pinkDeep leading-tight mb-4 drop-shadow-sm">
+                    <h1 class="premium-item font-script text-5xl sm:text-7xl text-pinkDeep leading-tight mb-4 drop-shadow-sm" style="--delay: 0.3s; --slide-x: 20px; --slide-y: 18px; --rot-start: 2.5deg;">
                         Selamat Ulang Tahun, Sayang!
                     </h1>
 
-                    <div class="w-24 h-1 bg-gradient-to-r from-transparent via-pinkPastel to-transparent mx-auto rounded-full mb-5"></div>
+                    <div class="premium-item w-24 h-1 bg-gradient-to-r from-transparent via-pinkPastel to-transparent mx-auto rounded-full mb-5" style="--delay: 0.38s; --slide-y: 10px; --rot-start: 0deg;"></div>
 
-                    <div class="font-serif italic text-base sm:text-lg text-pinkDark/90 max-w-lg mx-auto leading-relaxed space-y-3 mb-8">
+                    <div class="premium-item font-serif italic text-base sm:text-lg text-pinkDark/90 max-w-lg mx-auto leading-relaxed space-y-3 mb-8" style="--delay: 0.45s; --slide-y: 24px; --rot-start: -1.5deg;">
                         <p>Hari ini hari special banget,karenahari ini orang yang paling berarrti buat aku lahir di dunia ini</p>
                         <p>Makasii yaaa, udah mau hidup di hidup aku</p>
                         <p>Aku tau ngg semua hari itu selalu gampang buat kamu, kadang capek, kadang sedih, kadang ngerasa sendiri.</p>
@@ -306,10 +419,12 @@
                     </div>
 
                     <!-- Tombol Lanjut ke Halaman 2 -->
-                    <button onclick="nextPage()" class="group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-base sm:text-lg shadow-lg shadow-pinkDeep/35 hover:shadow-xl hover:shadow-pinkDeep/45 hover:-translate-y-0.5 active:translate-y-0 transition-all duration-300">
-                        <span>Buka Kejutan Untukmu</span>
-                        <i data-lucide="arrow-right" class="w-5 h-5 group-hover:translate-x-1 transition-transform"></i>
-                    </button>
+                    <div class="premium-item" style="--delay: 0.58s; --slide-y: 24px; --rot-start: 2deg;">
+                        <button onclick="nextPage()" class="premium-btn group relative inline-flex items-center justify-center gap-3 px-8 py-4 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-base sm:text-lg shadow-lg shadow-pinkDeep/35 hover:shadow-xl hover:shadow-pinkDeep/45">
+                            <span>Buka Kejutan Untukmu</span>
+                            <i data-lucide="arrow-right" class="w-5 h-5 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:rotate-12"></i>
+                        </button>
+                    </div>
                 </div>
             </section>
 
@@ -320,7 +435,7 @@
                 <div class="w-full bg-white/85 backdrop-blur-xl rounded-3xl p-6 sm:p-9 shadow-[0_20px_50px_rgba(224,82,128,0.18)] border-2 border-white">
                     
                     <!-- Pemutar Musik Romantis -->
-                    <div class="bg-gradient-to-r from-pinkSoft via-white to-pinkSoft rounded-2xl p-4 mb-6 border border-pinkPastel/60 shadow-inner flex flex-col sm:flex-row items-center justify-between gap-4">
+                    <div class="premium-item bg-gradient-to-r from-pinkSoft via-white to-pinkSoft rounded-2xl p-4 mb-6 border border-pinkPastel/60 shadow-inner flex flex-col sm:flex-row items-center justify-between gap-4" style="--delay: 0.12s; --slide-x: -24px; --slide-y: 14px; --rot-start: -2deg;">
                         <div class="flex items-center gap-3.5">
                             <!-- Piringan Hitam / Vinyl Animasi -->
                             <div id="vinyl-disc" class="w-12 h-12 rounded-full bg-gradient-to-tr from-pinkDark via-pinkDeep to-pinkPastel flex items-center justify-center shadow-md shrink-0">
@@ -340,20 +455,20 @@
                             </div>
                         </div>
 
-                        <button id="main-play-btn" onclick="toggleMusic()" class="w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-pinkDeep hover:bg-pinkDark text-white text-sm font-semibold shadow-md transition-all active:scale-95">
-                            <i id="main-play-icon" data-lucide="play" class="w-4 h-4 fill-current"></i>
+                        <button id="main-play-btn" onclick="toggleMusic()" class="premium-btn w-full sm:w-auto flex items-center justify-center gap-2 px-5 py-2.5 rounded-full bg-pinkDeep hover:bg-pinkDark text-white text-sm font-semibold shadow-md group">
+                            <i id="main-play-icon" data-lucide="play" class="w-4 h-4 fill-current transition-transform duration-300 group-hover:rotate-12"></i>
                             <span id="main-play-text">Putar Musik Romantis</span>
                         </button>
                     </div>
 
                     <!-- Judul Surat -->
-                    <div class="text-center mb-4">
+                    <div class="premium-item text-center mb-4" style="--delay: 0.24s; --slide-x: 20px; --slide-y: 16px; --rot-start: 2deg;">
                         <h2 class="font-script text-4xl sm:text-5xl text-pinkDeep">Sebuah Surat Berati dariku Untukmu</h2>
                         <p class="text-xs text-pinkDeep/75 mt-1">Nyalakan musiknya dulu ya, lalu baca pelan-pelan ❤️</p>
                     </div>
 
                     <!-- Area Baca Ucapan yang Sangat Panjang -->
-                    <div class="romantic-scroll bg-pinkSoft/45 rounded-2xl p-5 sm:p-7 max-h-[48vh] overflow-y-auto border border-pinkPastel/40 text-pinkDark leading-relaxed space-y-4 text-sm sm:text-base shadow-inner">
+                    <div class="premium-item romantic-scroll bg-pinkSoft/45 rounded-2xl p-5 sm:p-7 max-h-[48vh] overflow-y-auto border border-pinkPastel/40 text-pinkDark leading-relaxed space-y-4 text-sm sm:text-base shadow-inner" style="--delay: 0.36s; --slide-y: 26px; --rot-start: -1.5deg;">
                         <p>
                             Untuk segala hal yang akan aku ucapkan sekarang hal terpenting dan yang utama adalah rasa terima kasih 🙏🤍 Terima kasih sudah lahir ke dunia 🌍 dan menjadi gadis mungil yang cantik 🌸, pintar 📚, dan baik hati 💗 Terima kasih karena selalu menghadapi shit nya dunia dengan ekspresif 🎭 karena tidak semua orang bisa melakukan itu, terima kasih juga sudah hadir dan menjadi temanku yang aku syukuri dan aku sayangi 🫶, dari semua hal yang terjadi dimasa sekarang, mengenal kamu adalah salah satu bagian favorite dan terpenting dihidupku ✨, jadi terima kasih Layla karena hidup dengan baik hingga saat ini dan bisa menjadi teman yang sangat berarti untuk aku&lt;3
                         </p>
@@ -381,10 +496,10 @@
                     </div>
 
                     <!-- Tombol Lanjut ke Halaman 3 -->
-                    <div class="mt-6 flex justify-center">
-                        <button onclick="nextPage()" class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <div class="premium-item mt-6 flex justify-center" style="--delay: 0.48s; --slide-y: 22px; --rot-start: 2deg;">
+                        <button onclick="nextPage()" class="premium-btn group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl">
                             <span>6 Hal yang Aku Sukai Darimu</span>
-                            <i data-lucide="heart" class="w-4 h-4 fill-current group-hover:scale-125 transition-transform"></i>
+                            <i data-lucide="heart" class="w-4 h-4 fill-current transition-transform duration-300 group-hover:scale-125 group-hover:rotate-12"></i>
                         </button>
                     </div>
                 </div>
@@ -395,7 +510,7 @@
                  ========================================================= -->
             <section id="page-3" class="page-section flex-col items-center">
                 <div class="w-full bg-white/85 backdrop-blur-xl rounded-3xl p-6 sm:p-9 shadow-[0_20px_50px_rgba(224,82,128,0.18)] border-2 border-white">
-                    <div class="text-center mb-6">
+                    <div class="premium-item text-center mb-6" style="--delay: 0.1s; --slide-y: 18px; --rot-start: -2deg;">
                         <span class="inline-block px-3.5 py-1 rounded-full bg-pinkSoft text-pinkDeep text-xs font-bold tracking-wider uppercase mb-2">
                             Alasan Aku Jatuh Hati
                         </span>
@@ -406,13 +521,13 @@
                     <!-- Grid 6 Kartu Interaktif -->
                     <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mb-6">
                         <!-- Kartu 1 -->
-                        <div onclick="this.classList.toggle('flipped')" class="flip-card h-44 cursor-pointer group">
+                        <div onclick="this.classList.toggle('flipped')" class="premium-item flip-card h-44 cursor-pointer group" style="--delay: 0.18s; --slide-x: -18px; --slide-y: 22px; --rot-start: -4deg;">
                             <div class="flip-card-inner shadow-md rounded-2xl">
                                 <div class="flip-card-front bg-gradient-to-br from-pinkSoft to-white border-2 border-pinkPastel/60 p-5 flex flex-col items-center justify-center text-center">
-                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
                                         <i data-lucide="smile" class="w-6 h-6"></i>
                                     </div>
-                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider">Poin #1</span>
+                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider"></span>
                                     <h3 class="font-serif font-bold text-base text-pinkDark mt-1">Senyum, Tawa & Candamu</h3>
                                     <span class="text-[11px] text-pinkDeep/70 mt-2">Ketuk untuk membuka</span>
                                 </div>
@@ -425,13 +540,13 @@
                         </div>
 
                         <!-- Kartu 2 -->
-                        <div onclick="this.classList.toggle('flipped')" class="flip-card h-44 cursor-pointer group">
+                        <div onclick="this.classList.toggle('flipped')" class="premium-item flip-card h-44 cursor-pointer group" style="--delay: 0.25s; --slide-y: 24px; --rot-start: 3deg;">
                             <div class="flip-card-inner shadow-md rounded-2xl">
                                 <div class="flip-card-front bg-gradient-to-br from-pinkSoft to-white border-2 border-pinkPastel/60 p-5 flex flex-col items-center justify-center text-center">
-                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-300">
                                         <i data-lucide="heart-handshake" class="w-6 h-6"></i>
                                     </div>
-                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider">Poin #2</span>
+                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider"></span>
                                     <h3 class="font-serif font-bold text-base text-pinkDark mt-1">Sifatmu</h3>
                                     <span class="text-[11px] text-pinkDeep/70 mt-2">Ketuk untuk membuka</span>
                                 </div>
@@ -444,13 +559,13 @@
                         </div>
 
                         <!-- Kartu 3 -->
-                        <div onclick="this.classList.toggle('flipped')" class="flip-card h-44 cursor-pointer group">
+                        <div onclick="this.classList.toggle('flipped')" class="premium-item flip-card h-44 cursor-pointer group" style="--delay: 0.32s; --slide-x: 18px; --slide-y: 22px; --rot-start: 4deg;">
                             <div class="flip-card-inner shadow-md rounded-2xl">
                                 <div class="flip-card-front bg-gradient-to-br from-pinkSoft to-white border-2 border-pinkPastel/60 p-5 flex flex-col items-center justify-center text-center">
-                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
                                         <i data-lucide="music" class="w-6 h-6"></i>
                                     </div>
-                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider">Poin #3</span>
+                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider"></span>
                                     <h3 class="font-serif font-bold text-base text-pinkDark mt-1">Suaramu</h3>
                                     <span class="text-[11px] text-pinkDeep/70 mt-2">Ketuk untuk membuka</span>
                                 </div>
@@ -463,13 +578,13 @@
                         </div>
 
                         <!-- Kartu 4 -->
-                        <div onclick="this.classList.toggle('flipped')" class="flip-card h-44 cursor-pointer group">
+                        <div onclick="this.classList.toggle('flipped')" class="premium-item flip-card h-44 cursor-pointer group" style="--delay: 0.39s; --slide-x: -18px; --slide-y: 22px; --rot-start: 3.5deg;">
                             <div class="flip-card-inner shadow-md rounded-2xl">
                                 <div class="flip-card-front bg-gradient-to-br from-pinkSoft to-white border-2 border-pinkPastel/60 p-5 flex flex-col items-center justify-center text-center">
-                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-300">
                                         <i data-lucide="sun" class="w-6 h-6"></i>
                                     </div>
-                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider">Poin #4</span>
+                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider"></span>
                                     <h3 class="font-serif font-bold text-base text-pinkDark mt-1">Caramu Tersenyum</h3>
                                     <span class="text-[11px] text-pinkDeep/70 mt-2">Ketuk untuk membuka</span>
                                 </div>
@@ -482,13 +597,13 @@
                         </div>
 
                         <!-- Kartu 5 -->
-                        <div onclick="this.classList.toggle('flipped')" class="flip-card h-44 cursor-pointer group">
+                        <div onclick="this.classList.toggle('flipped')" class="premium-item flip-card h-44 cursor-pointer group" style="--delay: 0.46s; --slide-y: 24px; --rot-start: -3deg;">
                             <div class="flip-card-inner shadow-md rounded-2xl">
                                 <div class="flip-card-front bg-gradient-to-br from-pinkSoft to-white border-2 border-pinkPastel/60 p-5 flex flex-col items-center justify-center text-center">
-                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 group-hover:rotate-12 transition-transform duration-300">
                                         <i data-lucide="sparkles" class="w-6 h-6"></i>
                                     </div>
-                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider">Poin #5</span>
+                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider"></span>
                                     <h3 class="font-serif font-bold text-base text-pinkDark mt-1">Cantik Parasmu</h3>
                                     <span class="text-[11px] text-pinkDeep/70 mt-2">Ketuk untuk membuka</span>
                                 </div>
@@ -501,13 +616,13 @@
                         </div>
 
                         <!-- Kartu 6 -->
-                        <div onclick="this.classList.toggle('flipped')" class="flip-card h-44 cursor-pointer group">
+                        <div onclick="this.classList.toggle('flipped')" class="premium-item flip-card h-44 cursor-pointer group" style="--delay: 0.53s; --slide-x: 18px; --slide-y: 22px; --rot-start: -4deg;">
                             <div class="flip-card-inner shadow-md rounded-2xl">
                                 <div class="flip-card-front bg-gradient-to-br from-pinkSoft to-white border-2 border-pinkPastel/60 p-5 flex flex-col items-center justify-center text-center">
-                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 transition-transform">
+                                    <div class="w-11 h-11 rounded-full bg-pinkPastel/30 text-pinkDeep flex items-center justify-center mb-2.5 group-hover:scale-110 group-hover:-rotate-12 transition-transform duration-300">
                                         <i data-lucide="heart" class="w-6 h-6"></i>
                                     </div>
-                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider">Poin #6</span>
+                                    <span class="text-xs font-bold text-pinkDeep uppercase tracking-wider"></span>
                                     <h3 class="font-serif font-bold text-base text-pinkDark mt-1">Hal-Hal Kecil Tentangmu</h3>
                                     <span class="text-[11px] text-pinkDeep/70 mt-2">Ketuk untuk membuka</span>
                                 </div>
@@ -521,7 +636,7 @@
                     </div>
 
                     <!-- Paragraf Penutup Halaman 3 -->
-                    <div class="bg-pinkSoft/50 rounded-2xl p-5 sm:p-6 border border-pinkPastel/40 text-center space-y-3 text-pinkDark text-sm sm:text-base leading-relaxed mb-7">
+                    <div class="premium-item bg-pinkSoft/50 rounded-2xl p-5 sm:p-6 border border-pinkPastel/40 text-center space-y-3 text-pinkDark text-sm sm:text-base leading-relaxed mb-7" style="--delay: 0.62s; --slide-y: 20px; --rot-start: 1.5deg;">
                         <p>
                             Namun di balik semua itu, andai aku diberi seribu satu hari dan seribu malam, takkan cukup kata untuk menuliskan segala yang kusuka dan kucinta darimu.
                         </p>
@@ -534,10 +649,10 @@
                     </div>
 
                     <!-- Tombol Lanjut ke Halaman 4 -->
-                    <div class="flex justify-center">
-                        <button onclick="nextPage()" class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <div class="premium-item flex justify-center" style="--delay: 0.72s; --slide-y: 20px; --rot-start: -2deg;">
+                        <button onclick="nextPage()" class="premium-btn group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl">
                             <span>Lanjut ke Doa & Harapan</span>
-                            <i data-lucide="arrow-right" class="w-4 h-4 group-hover:translate-x-1 transition-transform"></i>
+                            <i data-lucide="arrow-right" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1.5 group-hover:rotate-12"></i>
                         </button>
                     </div>
                 </div>
@@ -549,28 +664,28 @@
             <section id="page-4" class="page-section flex-col items-center text-center">
                 <div class="relative w-full bg-white/85 backdrop-blur-xl rounded-3xl p-7 sm:p-11 shadow-[0_20px_50px_rgba(224,82,128,0.18)] border-2 border-white overflow-hidden">
                     <!-- Bingkai Dekoratif Halus -->
-                    <div class="border-2 border-dashed border-pinkPastel/70 rounded-2xl p-6 sm:p-9 bg-gradient-to-b from-pinkSoft/40 via-white/60 to-pinkSoft/40">
-                        <div class="inline-flex items-center justify-center w-14 h-14 rounded-full bg-pinkSoft text-pinkDeep mb-4 shadow-sm">
+                    <div class="premium-item border-2 border-dashed border-pinkPastel/70 rounded-2xl p-6 sm:p-9 bg-gradient-to-b from-pinkSoft/40 via-white/60 to-pinkSoft/40" style="--delay: 0.14s; --slide-y: 24px; --rot-start: -2deg;">
+                        <div class="premium-item inline-flex items-center justify-center w-14 h-14 rounded-full bg-pinkSoft text-pinkDeep mb-4 shadow-sm" style="--delay: 0.24s; --slide-y: -16px; --rot-start: -15deg;">
                             <i data-lucide="quote" class="w-7 h-7"></i>
                         </div>
 
-                        <h2 class="font-script text-4xl sm:text-5xl text-pinkDeep mb-5">
+                        <h2 class="premium-item font-script text-4xl sm:text-5xl text-pinkDeep mb-5" style="--delay: 0.34s; --slide-x: 18px; --slide-y: 14px; --rot-start: 2deg;">
                             Doa & Harapan di Usiamu yang Baru
                         </h2>
 
-                        <div class="space-y-4 font-sans text-sm sm:text-base text-pinkDark/90 leading-relaxed max-w-xl mx-auto">
+                        <div class="premium-item space-y-4 font-sans text-sm sm:text-base text-pinkDark/90 leading-relaxed max-w-xl mx-auto" style="--delay: 0.44s; --slide-y: 20px; --rot-start: -1.2deg;">
                             <p>
                                 Semoga kamu terus tumbuh tanpa kehilangan sisi kecil dirimu yang membuatmu menjadi kamu. jangan takut pada hari-hari yang belum datang- aku percaya, akan ada banyak hal indah yang sedang menunggumu di depan sana.
                             </p>
                             <p>
-                                Selamat bertambah usia, Aca. may this year be kinder to you, with more laughter than tears, and bring you closer to everything you've prayed for. semoga langkahmu selalu dipertemukan dengan hal-hal baik dan orang-orang tulus, and may every little prayer find its way to you.
+                                Selamat bertambah usia, Layla. may this year be kinder to you, with more laughter than tears, and bring you closer to everything you've prayed for. semoga langkahmu selalu dipertemukan dengan hal-hal baik dan orang-orang tulus, and may every little prayer find its way to you.
                             </p>
                             <p>
                                 Dan kalau suatu hari nanti kamu lupa betapa jauh kamu sudah berjalan, look back gently- and be proud of the person you've become. wherever life takes you, i'll always be somewhere, quietly rooting for you.
                             </p>
                         </div>
 
-                        <div class="mt-6 pt-5 border-t border-pinkPastel/50 flex items-center justify-center gap-2 text-pinkDeep font-semibold text-sm">
+                        <div class="premium-item mt-6 pt-5 border-t border-pinkPastel/50 flex items-center justify-center gap-2 text-pinkDeep font-semibold text-sm" style="--delay: 0.56s; --slide-y: 14px; --rot-start: 1.5deg;">
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
                             <span>Bahagia selalu ya, kesayanganku</span>
                             <i data-lucide="sparkles" class="w-4 h-4"></i>
@@ -578,10 +693,10 @@
                     </div>
 
                     <!-- Tombol Lanjut ke Halaman 5 -->
-                    <div class="mt-7 flex justify-center">
-                        <button onclick="nextPage()" class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <div class="premium-item mt-7 flex justify-center" style="--delay: 0.66s; --slide-y: 22px; --rot-start: -2deg;">
+                        <button onclick="nextPage()" class="premium-btn group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl">
                             <span>Lihat Galeri Kenangan Kita</span>
-                            <i data-lucide="camera" class="w-4 h-4 group-hover:scale-110 transition-transform"></i>
+                            <i data-lucide="camera" class="w-4 h-4 transition-transform duration-300 group-hover:scale-110 group-hover:rotate-12"></i>
                         </button>
                     </div>
                 </div>
@@ -592,7 +707,7 @@
                  ========================================================= -->
             <section id="page-5" class="page-section flex-col items-center">
                 <div class="w-full bg-white/85 backdrop-blur-xl rounded-3xl p-6 sm:p-9 shadow-[0_20px_50px_rgba(224,82,128,0.18)] border-2 border-white">
-                    <div class="text-center mb-6">
+                    <div class="premium-item text-center mb-6" style="--delay: 0.1s; --slide-y: 18px; --rot-start: 2deg;">
                         <span class="inline-block px-3.5 py-1 rounded-full bg-pinkSoft text-pinkDeep text-xs font-bold tracking-wider uppercase mb-2">
                             Jejak Langkah Berdua
                         </span>
@@ -605,59 +720,71 @@
                     <!-- Grid 6 Polaroid Romantis -->
                     <div class="grid grid-cols-2 sm:grid-cols-3 gap-4 sm:gap-5 mb-7">
                         <!-- Foto 1 -->
-                        <div class="group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 -rotate-2 hover:rotate-0 transition-all duration-300">
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(0)">
-                                <img id="gallery-img-0" src="https://placehold.co/400x400/FFE4EC/E05280?text=Momen+Pertama+%E2%9D%A4%EF%B8%8F" alt="Momen Pertama" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="premium-item" style="--delay: 0.18s; --slide-x: -20px; --slide-y: 24px; --rot-start: -7deg;">
+                            <div class="polaroid-card group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 -rotate-2">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(0)">
+                                    <img id="gallery-img-0" src="https://placehold.co/400x400/FFE4EC/E05280?text=Momen+Pertama+%E2%9D%A4%EF%B8%8F" alt="Momen Pertama" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-1 transition-transform duration-500">
+                                </div>
+                                <p id="gallery-caption-0" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Awal Cerita Kita</p>
                             </div>
-                            <p id="gallery-caption-0" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Awal Cerita Kita</p>
                         </div>
 
                         <!-- Foto 2 -->
-                        <div class="group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 rotate-2 hover:rotate-0 transition-all duration-300">
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(1)">
-                                <img id="gallery-img-1" src="https://placehold.co/400x400/FF9EBB/FFFFFF?text=Tawa+Bersama+%E2%9C%A8" alt="Tawa Bersama" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="premium-item" style="--delay: 0.26s; --slide-y: 26px; --rot-start: 6deg;">
+                            <div class="polaroid-card group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 rotate-2">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(1)">
+                                    <img id="gallery-img-1" src="https://placehold.co/400x400/FF9EBB/FFFFFF?text=Tawa+Bersama+%E2%9C%A8" alt="Tawa Bersama" class="w-full h-full object-cover group-hover:scale-110 group-hover:-rotate-1 transition-transform duration-500">
+                                </div>
+                                <p id="gallery-caption-1" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Senyum Favoritku</p>
                             </div>
-                            <p id="gallery-caption-1" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Senyum Favoritku</p>
                         </div>
 
                         <!-- Foto 3 -->
-                        <div class="group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 rotate-1 hover:rotate-0 transition-all duration-300">
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(2)">
-                                <img id="gallery-img-2" src="https://placehold.co/400x400/E05280/FFE4EC?text=Jalan+Berdua+%F0%9F%8C%B8" alt="Jalan Berdua" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="premium-item" style="--delay: 0.34s; --slide-x: 20px; --slide-y: 24px; --rot-start: -6deg;">
+                            <div class="polaroid-card group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 rotate-1">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(2)">
+                                    <img id="gallery-img-2" src="https://placehold.co/400x400/E05280/FFE4EC?text=Jalan+Berdua+%F0%9F%8C%B8" alt="Jalan Berdua" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-1 transition-transform duration-500">
+                                </div>
+                                <p id="gallery-caption-2" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Langkah Bersama</p>
                             </div>
-                            <p id="gallery-caption-2" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Langkah Bersama</p>
                         </div>
 
                         <!-- Foto 4 -->
-                        <div class="group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 -rotate-1 hover:rotate-0 transition-all duration-300">
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(3)">
-                                <img id="gallery-img-3" src="https://placehold.co/400x400/FFE4EC/9E2A52?text=Momen+Manis+%F0%9F%92%95" alt="Momen Manis" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="premium-item" style="--delay: 0.42s; --slide-x: -20px; --slide-y: 24px; --rot-start: 6deg;">
+                            <div class="polaroid-card group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 -rotate-1">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(3)">
+                                    <img id="gallery-img-3" src="https://placehold.co/400x400/FFE4EC/9E2A52?text=Momen+Manis+%F0%9F%92%95" alt="Momen Manis" class="w-full h-full object-cover group-hover:scale-110 group-hover:-rotate-1 transition-transform duration-500">
+                                </div>
+                                <p id="gallery-caption-3" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Momen Manis Kita</p>
                             </div>
-                            <p id="gallery-caption-3" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Momen Manis Kita</p>
                         </div>
 
                         <!-- Foto 5 -->
-                        <div class="group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 rotate-2 hover:rotate-0 transition-all duration-300">
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(4)">
-                                <img id="gallery-img-4" src="https://placehold.co/400x400/FF9EBB/9E2A52?text=Cerita+Indah+%F0%9F%8C%B7" alt="Cerita Indah" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="premium-item" style="--delay: 0.50s; --slide-y: 26px; --rot-start: -6deg;">
+                            <div class="polaroid-card group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 rotate-2">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(4)">
+                                    <img id="gallery-img-4" src="https://placehold.co/400x400/FF9EBB/9E2A52?text=Cerita+Indah+%F0%9F%8C%B7" alt="Cerita Indah" class="w-full h-full object-cover group-hover:scale-110 group-hover:rotate-1 transition-transform duration-500">
+                                </div>
+                                <p id="gallery-caption-4" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Cerita Terindah</p>
                             </div>
-                            <p id="gallery-caption-4" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Cerita Terindah</p>
                         </div>
 
                         <!-- Foto 6 -->
-                        <div class="group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 -rotate-2 hover:rotate-0 transition-all duration-300">
-                            <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(5)">
-                                <img id="gallery-img-5" src="https://placehold.co/400x400/E05280/FFFFFF?text=Selamanya+%F0%9F%92%96" alt="Selamanya" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500">
+                        <div class="premium-item" style="--delay: 0.58s; --slide-x: 20px; --slide-y: 24px; --rot-start: 7deg;">
+                            <div class="polaroid-card group relative bg-white p-2.5 pb-4 rounded-2xl shadow-md hover:shadow-xl border border-pinkPastel/40 -rotate-2">
+                                <div class="relative aspect-square rounded-xl overflow-hidden bg-pinkSoft cursor-pointer" onclick="openLightbox(5)">
+                                    <img id="gallery-img-5" src="https://placehold.co/400x400/E05280/FFFFFF?text=Selamanya+%F0%9F%92%96" alt="Selamanya" class="w-full h-full object-cover group-hover:scale-110 group-hover:-rotate-1 transition-transform duration-500">
+                                </div>
+                                <p id="gallery-caption-5" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Hari Istimewamu</p>
                             </div>
-                            <p id="gallery-caption-5" class="font-serif italic text-center text-xs sm:text-sm text-pinkDark mt-2.5">Hari Istimewamu</p>
                         </div>
                     </div>
 
                     <!-- Tombol Lanjut ke Halaman 6 (Kue & Lilin) -->
-                    <div class="flex justify-center">
-                        <button onclick="nextPage()" class="group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl hover:-translate-y-0.5 transition-all">
+                    <div class="premium-item flex justify-center" style="--delay: 0.68s; --slide-y: 20px; --rot-start: 2deg;">
+                        <button onclick="nextPage()" class="premium-btn group inline-flex items-center gap-2.5 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/30 hover:shadow-xl">
                             <span>Kejutan Terakhir: Tiup Lilin!</span>
-                            <i data-lucide="flame" class="w-4 h-4 group-hover:scale-125 transition-transform"></i>
+                            <i data-lucide="flame" class="w-4 h-4 transition-transform duration-300 group-hover:scale-125 group-hover:-rotate-12"></i>
                         </button>
                     </div>
                 </div>
@@ -669,7 +796,7 @@
             <section id="page-6" class="page-section flex-col items-center text-center">
                 <div id="cake-card" class="w-full bg-white/85 backdrop-blur-xl rounded-3xl p-7 sm:p-11 shadow-[0_20px_50px_rgba(224,82,128,0.22)] border-2 border-white transition-all duration-1000">
                     
-                    <div id="wish-header">
+                    <div id="wish-header" class="premium-item" style="--delay: 0.14s; --slide-y: 18px; --rot-start: -2deg;">
                         <span class="inline-block px-3.5 py-1 rounded-full bg-pinkSoft text-pinkDeep text-xs font-bold tracking-wider uppercase mb-2">
                             ✨ Make a Wish ✨
                         </span>
@@ -682,8 +809,8 @@
                     </div>
 
                     <!-- Area Interaktif Kue Ulang Tahun 3 Layer Pink -->
-                    <div class="my-10 flex flex-col items-center justify-center select-none">
-                        <div id="birthday-cake" onclick="blowCandle()" class="relative cursor-pointer group pt-12 px-6 pb-2 transition-transform duration-300 hover:scale-105 active:scale-95" title="Klik untuk meniup lilin!">
+                    <div class="premium-item my-10 flex flex-col items-center justify-center select-none" style="--delay: 0.3s; --slide-y: 30px; --rot-start: 3deg;">
+                        <div id="birthday-cake" onclick="blowCandle()" class="relative cursor-pointer group pt-12 px-6 pb-2 transition-transform duration-500 ease-out hover:scale-105 hover:-rotate-2 active:scale-95 active:rotate-2" title="Klik untuk meniup lilin!">
                             
                             <!-- Lilin & Api -->
                             <div class="relative mx-auto w-5 h-14 bg-gradient-to-b from-white via-pinkSoft to-pinkPastel rounded-t-md border border-pinkPastel shadow-sm flex justify-center">
@@ -732,26 +859,26 @@
                     </div>
 
                     <!-- Pesan Setelah Lilin Mati (Tersembunyi Awalnya) -->
-                    <div id="wish-granted-box" class="hidden space-y-4 mb-6 animate-fade-in">
+                    <div id="wish-granted-box" class="hidden space-y-4 mb-6">
                         <p class="font-serif italic text-lg sm:text-2xl text-pinkSoft leading-relaxed">
                             "Yeay! Lilinnya sudah padam... Semoga semua doa dan harapan baikmu hari ini dikabulkan oleh Tuhan. Aku sayang kamu, hari ini, esok, dan selamanya! ❤️"
                         </p>
                     </div>
 
                     <!-- Tombol Aksi di Halaman 6 -->
-                    <div class="flex flex-wrap items-center justify-center gap-3">
-                        <button id="btn-blow" onclick="blowCandle()" class="inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/35 hover:scale-105 transition-all">
-                            <i data-lucide="wind" class="w-4 h-4"></i>
+                    <div class="premium-item flex flex-wrap items-center justify-center gap-3" style="--delay: 0.48s; --slide-y: 20px; --rot-start: -2deg;">
+                        <button id="btn-blow" onclick="blowCandle()" class="premium-btn group inline-flex items-center gap-2 px-7 py-3.5 rounded-full bg-gradient-to-r from-pinkDeep to-pinkPastel text-white font-bold text-sm sm:text-base shadow-lg shadow-pinkDeep/35">
+                            <i data-lucide="wind" class="w-4 h-4 transition-transform duration-300 group-hover:translate-x-1 group-hover:-rotate-12"></i>
                             <span>Tiup Lilin Sekarang</span>
                         </button>
 
-                        <button id="btn-relight" onclick="relightCandle()" class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-pinkSoft border border-pinkPastel/50 text-xs sm:text-sm font-semibold backdrop-blur-md transition-all">
-                            <i data-lucide="flame" class="w-4 h-4"></i>
+                        <button id="btn-relight" onclick="relightCandle()" class="premium-btn hidden group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-white/15 hover:bg-white/25 text-pinkSoft border border-pinkPastel/50 text-xs sm:text-sm font-semibold backdrop-blur-md">
+                            <i data-lucide="flame" class="w-4 h-4 transition-transform duration-300 group-hover:rotate-12"></i>
                             <span>Nyalakan Lilin Lagi</span>
                         </button>
 
-                        <button id="btn-restart" onclick="restartAll()" class="hidden inline-flex items-center gap-2 px-5 py-3 rounded-full bg-pinkDeep hover:bg-pinkPastel text-white text-xs sm:text-sm font-semibold shadow-md transition-all">
-                            <i data-lucide="rotate-ccw" class="w-4 h-4"></i>
+                        <button id="btn-restart" onclick="restartAll()" class="premium-btn hidden group inline-flex items-center gap-2 px-5 py-3 rounded-full bg-pinkDeep hover:bg-pinkPastel text-white text-xs sm:text-sm font-semibold shadow-md">
+                            <i data-lucide="rotate-ccw" class="w-4 h-4 transition-transform duration-500 group-hover:-rotate-180"></i>
                             <span>Ulangi Dari Awal</span>
                         </button>
                     </div>
@@ -773,9 +900,9 @@
 
     <!-- Modal Lightbox untuk Memperbesar Foto Galeri (Halaman 5) -->
     <div id="lightbox-modal" onclick="closeLightbox()" class="fixed inset-0 z-50 hidden bg-black/80 backdrop-blur-sm items-center justify-center p-4">
-        <div class="relative max-w-lg w-full bg-white p-3 pb-5 rounded-3xl shadow-2xl" onclick="event.stopPropagation()">
-            <button onclick="closeLightbox()" class="absolute -top-3 -right-3 w-9 h-9 rounded-full bg-pinkDeep text-white flex items-center justify-center shadow-lg hover:bg-pinkDark transition-colors">
-                <i data-lucide="x" class="w-5 h-5"></i>
+        <div class="lightbox-card-animate relative max-w-lg w-full bg-white p-3 pb-5 rounded-3xl shadow-2xl" onclick="event.stopPropagation()">
+            <button onclick="closeLightbox()" class="premium-btn absolute -top-3 -right-3 w-9 h-9 rounded-full bg-pinkDeep text-white flex items-center justify-center shadow-lg hover:bg-pinkDark group">
+                <i data-lucide="x" class="w-5 h-5 transition-transform duration-300 group-hover:rotate-90"></i>
             </button>
             <img id="lightbox-img" src="" alt="Kenangan Kita" class="w-full max-h-[70vh] object-contain rounded-2xl bg-pinkSoft">
             <p id="lightbox-caption" class="font-serif italic text-center text-base text-pinkDark mt-3"></p>
@@ -786,13 +913,8 @@
         // =========================================================================
         // PENGATURAN LAGU & GALERI FOTO (EDIT BAGIAN INI UNTUK GANTI LAGU / FOTO)
         // =========================================================================
-        // 1. Ganti isi CUSTOM_SONG_URL dengan nama file MP3 (contoh: "lagu-romantis.mp3")
-        //    atau link langsung ke file audio (.mp3/.ogg/.wav).
-        //    Biarkan kosong "" jika ingin memakai melodi piano romantis bawaan.
         const CUSTOM_SONG_URL = "hanyauntukmu.mp3";
 
-        // 2. Ganti url & caption di bawah ini dengan nama file foto kamu (contoh: "foto1.jpg")
-        //    atau link gambar untuk ke-6 foto di Halaman 5:
         const GALLERY_PHOTOS = [
             {
                 url: "wa1.jpeg",
@@ -821,7 +943,7 @@
         ];
 
         // =========================================================================
-        // 1. INISIALISASI IKON & STATE HALAMAN
+        // 1. INISIALISASI IKON & STATE HALAMAN (DENGAN SLIDE + ROTATE DIRECTIONAL)
         // =========================================================================
         lucide.createIcons();
 
@@ -829,14 +951,15 @@
         const totalPages = 6;
         let isCandleOut = false;
 
-        // Update tampilan halaman
-        function updatePageDisplay() {
+        // Update tampilan halaman dengan arah rotasi & sliding sesuai navigasi
+        function updatePageDisplay(direction = 'next') {
             for (let i = 1; i <= totalPages; i++) {
                 const section = document.getElementById(`page-${i}`);
+                section.classList.remove('active', 'enter-next', 'enter-prev');
+
                 if (i === currentPage) {
-                    section.classList.add('active');
-                } else {
-                    section.classList.remove('active');
+                    void section.offsetWidth; // trigger reflow agar animasi ulang mulus
+                    section.classList.add('active', direction === 'prev' ? 'enter-prev' : 'enter-next');
                 }
             }
 
@@ -871,7 +994,7 @@
         function nextPage() {
             if (currentPage < totalPages) {
                 currentPage++;
-                updatePageDisplay();
+                updatePageDisplay('next');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
@@ -879,21 +1002,22 @@
         function prevPage() {
             if (currentPage > 1) {
                 currentPage--;
-                updatePageDisplay();
+                updatePageDisplay('prev');
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
 
         function goToPage(pageNumber) {
-            if (pageNumber >= 1 && pageNumber <= totalPages) {
+            if (pageNumber >= 1 && pageNumber <= totalPages && pageNumber !== currentPage) {
+                const direction = pageNumber > currentPage ? 'next' : 'prev';
                 currentPage = pageNumber;
-                updatePageDisplay();
+                updatePageDisplay(direction);
                 window.scrollTo({ top: 0, behavior: 'smooth' });
             }
         }
 
         // =========================================================================
-        // 2. PEMUTAR MUSIK ROMANTIS (CUSTOM MP3/URL DENGAN CADANGAN PIANO BAWAAN)
+        // 2. PEMUTAR MUSIK ROMANTIS (AUTO-PLAY + CADANGAN PIANO BAWAAN)
         // =========================================================================
         let audioCtx = null;
         let isPlayingMusic = false;
@@ -904,7 +1028,6 @@
 
         const customAudioEl = document.getElementById('customMusic');
 
-        // Cek apakah pengguna mengisi CUSTOM_SONG_URL atau atribut src pada <audio id="customMusic">
         function initCustomAudio() {
             if (!customAudioEl) return;
             const configuredSrc = CUSTOM_SONG_URL.trim() || customAudioEl.getAttribute('src')?.trim() || "";
@@ -912,7 +1035,6 @@
                 customAudioEl.src = configuredSrc;
                 useFallbackPiano = false;
 
-                // Jika file lagu tidak ditemukan atau gagal dimuat, otomatis kembali ke piano bawaan
                 customAudioEl.addEventListener('error', () => {
                     useFallbackPiano = true;
                     if (isPlayingMusic) {
@@ -925,52 +1047,48 @@
         }
         initCustomAudio();
 
-        // Melodi lembut romantis (kombinasi nada manis & "Happy Birthday" lembut dalam tempo lambat)
         const romanticNotes = [
-            // Frasa 1: Melodi pembuka lembut (C major 7 / F major 7 arpeggio)
-            { freq: 261.63, dur: 0.6 }, // C4
-            { freq: 329.63, dur: 0.6 }, // E4
-            { freq: 392.00, dur: 0.6 }, // G4
-            { freq: 493.88, dur: 1.0 }, // B4
-            { freq: 440.00, dur: 0.6 }, // A4
-            { freq: 392.00, dur: 1.0 }, // G4
+            { freq: 261.63, dur: 0.6 },
+            { freq: 329.63, dur: 0.6 },
+            { freq: 392.00, dur: 0.6 },
+            { freq: 493.88, dur: 1.0 },
+            { freq: 440.00, dur: 0.6 },
+            { freq: 392.00, dur: 1.0 },
 
-            // Frasa 2: Sentuhan melodi ulang tahun yang romantis
-            { freq: 261.63, dur: 0.45 }, // C4
-            { freq: 261.63, dur: 0.45 }, // C4
-            { freq: 293.66, dur: 0.9 },  // D4
-            { freq: 261.63, dur: 0.9 },  // C4
-            { freq: 349.23, dur: 0.9 },  // F4
-            { freq: 329.63, dur: 1.4 },  // E4
+            { freq: 261.63, dur: 0.45 },
+            { freq: 261.63, dur: 0.45 },
+            { freq: 293.66, dur: 0.9 },
+            { freq: 261.63, dur: 0.9 },
+            { freq: 349.23, dur: 0.9 },
+            { freq: 329.63, dur: 1.4 },
 
-            { freq: 261.63, dur: 0.45 }, // C4
-            { freq: 261.63, dur: 0.45 }, // C4
-            { freq: 293.66, dur: 0.9 },  // D4
-            { freq: 261.63, dur: 0.9 },  // C4
-            { freq: 392.00, dur: 0.9 },  // G4
-            { freq: 349.23, dur: 1.4 },  // F4
+            { freq: 261.63, dur: 0.45 },
+            { freq: 261.63, dur: 0.45 },
+            { freq: 293.66, dur: 0.9 },
+            { freq: 261.63, dur: 0.9 },
+            { freq: 392.00, dur: 0.9 },
+            { freq: 349.23, dur: 1.4 },
 
-            { freq: 261.63, dur: 0.45 }, // C4
-            { freq: 261.63, dur: 0.45 }, // C4
-            { freq: 523.25, dur: 0.9 },  // C5
-            { freq: 440.00, dur: 0.9 },  // A4
-            { freq: 349.23, dur: 0.8 },  // F4
-            { freq: 329.63, dur: 0.8 },  // E4
-            { freq: 293.66, dur: 1.3 },  // D4
+            { freq: 261.63, dur: 0.45 },
+            { freq: 261.63, dur: 0.45 },
+            { freq: 523.25, dur: 0.9 },
+            { freq: 440.00, dur: 0.9 },
+            { freq: 349.23, dur: 0.8 },
+            { freq: 329.63, dur: 0.8 },
+            { freq: 293.66, dur: 1.3 },
 
-            { freq: 466.16, dur: 0.45 }, // Bb4
-            { freq: 466.16, dur: 0.45 }, // Bb4
-            { freq: 440.00, dur: 0.9 },  // A4
-            { freq: 349.23, dur: 0.9 },  // F4
-            { freq: 392.00, dur: 0.9 },  // G4
-            { freq: 349.23, dur: 1.6 },  // F4
+            { freq: 466.16, dur: 0.45 },
+            { freq: 466.16, dur: 0.45 },
+            { freq: 440.00, dur: 0.9 },
+            { freq: 349.23, dur: 0.9 },
+            { freq: 392.00, dur: 0.9 },
+            { freq: 349.23, dur: 1.6 },
         ];
 
         function playPianoTone(freq, duration) {
             if (!audioCtx) return;
             const now = audioCtx.currentTime;
 
-            // Oscillator utama (sine lembut seperti music box / electric piano hangat)
             const osc1 = audioCtx.createOscillator();
             const osc2 = audioCtx.createOscillator();
             const gainNode = audioCtx.createGain();
@@ -978,14 +1096,12 @@
             osc1.type = 'sine';
             osc1.frequency.setValueAtTime(freq, now);
 
-            // Harmoni oktaf halus
             osc2.type = 'triangle';
             osc2.frequency.setValueAtTime(freq * 2, now);
 
             const subGain = audioCtx.createGain();
             subGain.gain.setValueAtTime(0.03, now);
 
-            // Envelope ADSR lembut agar tidak mengagetkan
             gainNode.gain.setValueAtTime(0.0001, now);
             gainNode.gain.exponentialRampToValueAtTime(0.16, now + 0.08);
             gainNode.gain.exponentialRampToValueAtTime(0.0001, now + duration + 0.8);
@@ -1018,7 +1134,6 @@
             if (!useFallbackPiano && customAudioEl) {
                 if (isPlayingMusic) {
                     customAudioEl.play().catch(() => {
-                        // Jika pemutaran file gagal, otomatis beralih ke piano bawaan
                         useFallbackPiano = true;
                         startFallbackPiano();
                     });
@@ -1045,7 +1160,6 @@
             scheduleNextNote();
         }
 
-        // Fungsi Auto-Play saat web dibuka (dengan fallback pada interaksi pertama jika diblokir browser)
         function attemptAutoPlayMusic() {
             if (userManuallyPaused || isPlayingMusic) return;
 
@@ -1055,7 +1169,6 @@
                     updateMusicUI();
                     removeAutoPlayUnlockListeners();
                 }).catch(() => {
-                    // Browser memblokir autoplay sebelum ada interaksi pengguna
                     isPlayingMusic = false;
                     updateMusicUI();
                 });
@@ -1087,7 +1200,6 @@
         }
 
         function handleFirstInteractionUnlock(event) {
-            // Jika pengguna langsung menekan tombol musik, biarkan toggleMusic() yang menangani
             if (event.target && (event.target.closest('#mini-music-btn') || event.target.closest('#main-play-btn'))) {
                 removeAutoPlayUnlockListeners();
                 return;
@@ -1172,29 +1284,30 @@
             if (isCandleOut) return;
             isCandleOut = true;
 
-            // Matikan api lilin
             const flame = document.getElementById('candle-flame');
             flame.classList.add('out');
 
-            // Munculkan asap halus
             const smoke1 = document.getElementById('candle-smoke-1');
             const smoke2 = document.getElementById('candle-smoke-2');
             smoke1.classList.remove('rising');
             smoke2.classList.remove('rising');
-            void smoke1.offsetWidth; // trigger reflow
+            void smoke1.offsetWidth;
             smoke1.classList.add('rising');
             smoke2.classList.add('rising');
 
-            // Redupkan halaman secara dramatis & romantis
             applyDimmedEnvironment();
 
-            // Tampilkan pesan harapan & tombol ulang
+            const wishBox = document.getElementById('wish-granted-box');
+            wishBox.classList.remove('hidden');
+            wishBox.classList.add('premium-item');
+            wishBox.style.setProperty('--delay', '0.1s');
+            wishBox.style.setProperty('--slide-y', '20px');
+            wishBox.style.setProperty('--rot-start', '-1.5deg');
+
             document.getElementById('btn-blow').classList.add('hidden');
-            document.getElementById('wish-granted-box').classList.remove('hidden');
             document.getElementById('btn-relight').classList.remove('hidden');
             document.getElementById('btn-restart').classList.remove('hidden');
 
-            // Luncurkan konfeti pink & emas lembut
             launchRomanticConfetti();
         }
 
@@ -1276,7 +1389,6 @@
                 container.appendChild(el);
             }
 
-            // Buat bintang/kunang-kunang untuk mode redup halaman 6
             const starsContainer = document.getElementById('stars-container');
             for (let i = 0; i < 45; i++) {
                 const star = document.createElement('div');
@@ -1291,7 +1403,6 @@
             }
         }
 
-        // Konfeti Romantis saat Lilin Ditiup
         function launchRomanticConfetti() {
             const canvas = document.getElementById('confetti-canvas');
             const ctx = canvas.getContext('2d');
@@ -1324,7 +1435,7 @@
                     active = true;
                     p.x += p.vx;
                     p.y += p.vy;
-                    p.vy += 0.25; // gravitasi lembut
+                    p.vy += 0.25;
                     p.rotation += p.rotSpeed;
                     p.alpha -= 0.008;
 
@@ -1356,7 +1467,7 @@
         window.onload = function() {
             initGalleryPhotos();
             createFloatingParticles();
-            updatePageDisplay();
+            updatePageDisplay('next');
             attemptAutoPlayMusic();
         };
     </script>
